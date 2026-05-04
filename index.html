@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect with Twitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:          #090b10;
+      --surface:     #0f1219;
+      --surface-2:   #161b26;
+      --border:      #1f2535;
+      --accent:      #b8ff00;
+      --accent-dim:  rgba(184,255,0,0.10);
+      --accent-glow: rgba(184,255,0,0.35);
+      --text:        #dde3f0;
+      --text-mid:    #8892a8;
+      --text-muted:  #4e566e;
+      --twitch:      #9147ff;
+      --twitch-hover:#a065ff;
+      --danger:      #ff4757;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* grid lines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 44px 44px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* corner accents */
+    .corner {
+      position: fixed;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .corner--tl { top: 24px; left: 24px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .corner--tr { top: 24px; right: 24px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .corner--bl { bottom: 24px; left: 24px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .corner--br { bottom: 24px; right: 24px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+
+    /* ── LAYOUT ── */
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .status-dot.live {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent-glow);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 2rem 2rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-body { padding: 2rem; }
+
+    /* brand row */
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .twitch-icon { width: 28px; height: 28px; color: var(--twitch); flex-shrink: 0; }
+    .brand-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    h1 .accent { color: var(--accent); }
+
+    .subtitle {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--text-mid);
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    /* scope pills */
+    .scope-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .scope-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.65rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-mid);
+    }
+    .scope-pill::before {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.6;
+    }
+
+    /* connect button */
+    .btn-twitch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+      margin-top: 1.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--twitch);
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-twitch::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .btn-twitch:hover {
+      background: var(--twitch-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(145,71,255,0.45);
+    }
+    .btn-twitch:active { transform: translateY(0); }
+    .btn-twitch svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    /* notice */
+    .notice {
+      margin-top: 1.25rem;
+      padding: 0.875rem 1rem;
+      background: rgba(255,71,87,0.05);
+      border: 1px solid rgba(255,71,87,0.18);
+      border-radius: 3px;
+      font-size: 0.78rem;
+      color: var(--text-mid);
+      line-height: 1.55;
+    }
+    .notice strong { color: var(--danger); font-weight: 600; }
+
+    /* config warning */
+    .config-warn {
+      margin-top: 1.25rem;
+      padding: 0.875rem 1rem;
+      background: rgba(255,180,0,0.06);
+      border: 1px solid rgba(255,180,0,0.25);
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #ffc947;
+      line-height: 1.55;
+      display: none;
+    }
+    .config-warn.show { display: block; }
+
+    /* ── SUCCESS STATE ── */
+    .success-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(184,255,0,0.22);
+      border-radius: 2px;
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .success-badge .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    /* token field */
+    .field-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.63rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .token-row {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .token-row:focus-within {
+      border-color: rgba(184,255,0,0.4);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .token-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.875rem 1rem;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      cursor: text;
+    }
+    .btn-copy {
+      flex-shrink: 0;
+      padding: 0.875rem 1.25rem;
+      background: var(--border);
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--text-mid);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+    .btn-copy:hover { background: var(--accent); color: #000; }
+    .btn-copy.copied { background: var(--accent); color: #000; }
+
+    /* steps */
+    .steps {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .step-text {
+      font-size: 0.845rem;
+      color: var(--text-mid);
+      line-height: 1.55;
+    }
+    .step-text code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.4em;
+      border-radius: 2px;
+      color: var(--accent);
+    }
+
+    .reconnect {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .reconnect a {
+      color: var(--text-mid);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .reconnect a:hover { color: var(--text); border-color: var(--text-mid); }
+
+    /* visibility */
+    #state-connect { display: block; }
+    #state-success  { display: none; }
+
+    /* fade-in */
+    .fade-in {
+      animation: fadeUp 0.35s ease forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* footer */
+    .footer {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      gap: 1rem;
+    }
+    .footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer a:hover { color: var(--text-mid); }
+  </style>
+</head>
+<body>
+
+  <!-- corner frame decorations -->
+  <div class="corner corner--tl"></div>
+  <div class="corner corner--tr"></div>
+  <div class="corner corner--bl"></div>
+  <div class="corner corner--br"></div>
+
+  <div class="container">
+
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">AWAITING AUTH</span>
+    </div>
+
+    <div class="card">
+
+      <!-- ── CONNECT STATE ── -->
+      <div id="state-connect">
+        <div class="card-header">
+          <div class="brand-row">
+            <svg class="twitch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+            </svg>
+            <span class="brand-label">Twitch Token Generator</span>
+          </div>
+          <h1>Connect your<br><span class="accent">channel</span></h1>
+          <p class="subtitle">Authorize your overlay to read live data from your stream. Your token is generated in your browser — it never touches our servers.</p>
+          <div class="scope-grid" id="scope-grid"></div>
+        </div>
+
+        <div class="card-body">
+          <a id="auth-link" class="btn-twitch" href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+            </svg>
+            Connect with Twitch
+          </a>
+
+          <div class="config-warn" id="config-warn">
+            ⚠ CLIENT_ID not configured — edit index.html and set CONFIG.CLIENT_ID before deploying.
+          </div>
+
+          <div class="notice">
+            <strong>Token safety.</strong> This page runs entirely in your browser. Your token appears only on this screen and is never logged or stored anywhere. Revoke it anytime at twitch.tv/settings/connections.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUCCESS STATE ── -->
+      <div id="state-success">
+        <div class="card-header">
+          <div class="success-badge"><span class="dot"></span>Token acquired</div>
+          <h1>You're all set.</h1>
+          <p class="subtitle">Copy your token and paste it into your overlay URL. Keep it private — it grants read access to your channel data.</p>
+        </div>
+
+        <div class="card-body">
+          <div class="field-label">Access Token</div>
+          <div class="token-row">
+            <input class="token-input" id="token-display" type="text" readonly spellcheck="false"
+                   onclick="this.select()" aria-label="Access token" />
+            <button class="btn-copy" id="copy-btn" onclick="copyToken()">Copy</button>
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">Click the token above and copy it</div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">Open OBS and find your Browser Source URL</div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">Append <code>?token=PASTE_HERE</code> to the overlay URL and save</div>
+            </div>
+          </div>
+
+          <div class="reconnect">
+            Need a fresh token? <a href="#" id="reconnect-link">Reconnect</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .card -->
+
+    <div class="footer">
+      <span>Token valid until manually revoked</span>
+      <a href="https://www.twitch.tv/settings/connections" target="_blank" rel="noopener">
+        Revoke at twitch.tv/settings/connections
+      </a>
+    </div>
+
+  </div><!-- .container -->
+
+  <script>
+    // ──────────────────────────────────────────────────────────────
+    //  CONFIG  —  fill in before deploying to GitHub Pages
+    // ──────────────────────────────────────────────────────────────
+    const CONFIG = {
+      // 1. Create an app at https://dev.twitch.tv/console/apps
+      // 2. Set "OAuth Redirect URLs" to the exact URL of this page
+      //    e.g. https://YOUR-USERNAME.github.io/ConnectWithTwitch/
+      CLIENT_ID:    '0u923u7n6hp93toguxy6ntzqsrnamf',
+      REDIRECT_URI: 'https://yeneygerman.github.io/ConnectWithTwitch/',
+
+      // Remove any scopes your overlay doesn't need
+      SCOPES: [
+        'channel:read:subscriptions',
+        'bits:read',
+        'channel:read:redemptions',
+        'moderator:read:followers',
+        'channel:read:polls',
+        'channel:read:predictions',
+        'channel:read:hype_train',
+      ],
+    };
+    // ──────────────────────────────────────────────────────────────
+
+    const SCOPE_LABELS = {
+      'channel:read:subscriptions': 'Subscriptions',
+      'bits:read':                  'Bits & Cheers',
+      'channel:read:redemptions':   'Channel Points',
+      'moderator:read:followers':   'Followers',
+      'channel:read:polls':         'Polls',
+      'channel:read:predictions':   'Predictions',
+      'channel:read:hype_train':    'Hype Train',
+    };
+
+    function buildAuthURL() {
+      const p = new URLSearchParams({
+        client_id:     CONFIG.CLIENT_ID,
+        redirect_uri:  CONFIG.REDIRECT_URI,
+        response_type: 'token',
+        scope:         CONFIG.SCOPES.join(' '),
+        force_verify:  'false',
+      });
+      return `https://id.twitch.tv/oauth2/authorize?${p}`;
+    }
+
+    function parseHash() {
+      const hash = window.location.hash.replace(/^#/, '');
+      return Object.fromEntries(new URLSearchParams(hash));
+    }
+
+    function showConnect() {
+      // Populate scope pills
+      const grid = document.getElementById('scope-grid');
+      grid.innerHTML = CONFIG.SCOPES.map(s =>
+        `<div class="scope-pill">${SCOPE_LABELS[s] ?? s}</div>`
+      ).join('');
+
+      // Set auth link (or warn if not configured)
+      const link = document.getElementById('auth-link');
+      if (CONFIG.CLIENT_ID === 'YOUR_CLIENT_ID_HERE') {
+        link.removeAttribute('href');
+        link.style.opacity = '0.45';
+        link.style.cursor = 'not-allowed';
+        document.getElementById('config-warn').classList.add('show');
+      } else {
+        link.href = buildAuthURL();
+      }
+    }
+
+    function showSuccess(token) {
+      document.getElementById('state-connect').style.display = 'none';
+
+      const el = document.getElementById('state-success');
+      el.style.display = 'block';
+      el.classList.add('fade-in');
+
+      document.getElementById('token-display').value = token;
+      document.getElementById('reconnect-link').href = buildAuthURL();
+
+      // Live indicator
+      document.getElementById('status-dot').classList.add('live');
+      document.getElementById('status-text').textContent = 'AUTHENTICATED';
+
+      // Remove token from URL so refresh/back doesn't re-expose it
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
+    function copyToken() {
+      const val = document.getElementById('token-display').value;
+      const btn = document.getElementById('copy-btn');
+      const done = () => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2200);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(val).then(done);
+      } else {
+        document.getElementById('token-display').select();
+        document.execCommand('copy');
+        done();
+      }
+    }
+
+    // ── init ──
+    const params = parseHash();
+    if (params.access_token) {
+      showSuccess(params.access_token);
+    } else {
+      showConnect();
+    }
+  </script>
+</body>
+</html>
