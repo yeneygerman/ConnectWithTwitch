@@ -244,26 +244,13 @@
     .config-warn.show { display: block; }
 
     /* ── SUCCESS STATE ── */
-    .success-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
+    .success-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.68rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
       color: var(--accent);
-      background: var(--accent-dim);
-      border: 1px solid rgba(184,255,0,0.22);
-      border-radius: 2px;
-      padding: 0.3rem 0.75rem;
       margin-bottom: 1.25rem;
-    }
-    .success-badge .dot {
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: blink 1.5s ease-in-out infinite;
     }
 
     /* token field */
@@ -435,7 +422,7 @@
             <span class="brand-label">Twitch Token Generator</span>
           </div>
           <h1>Connect your<br><span class="accent">channel</span></h1>
-          <p class="subtitle">Authorize your overlay to read live data from your stream. Your token is generated in your browser — it never touches our servers.</p>
+          <p class="subtitle">Authorize your overlay to read live data from your stream. Your token is generated in your browser - it never touches our servers.</p>
           <div class="scope-grid" id="scope-grid"></div>
         </div>
 
@@ -448,7 +435,7 @@
           </a>
 
           <div class="config-warn" id="config-warn">
-            ⚠ CLIENT_ID not configured — edit index.html and set CONFIG.CLIENT_ID before deploying.
+            CLIENT_ID not configured - edit index.html and set CONFIG.CLIENT_ID before deploying.
           </div>
 
           <div class="notice">
@@ -460,9 +447,9 @@
       <!-- ── SUCCESS STATE ── -->
       <div id="state-success">
         <div class="card-header">
-          <div class="success-badge"><span class="dot"></span>Token acquired</div>
+          <div class="success-label">Token acquired</div>
           <h1>You're all set.</h1>
-          <p class="subtitle">Copy your token and paste it into your overlay URL. Keep it private — it grants read access to your channel data.</p>
+          <p class="subtitle">Copy your token and paste it into your overlay URL. Keep it private - it grants read access to your channel data.</p>
         </div>
 
         <div class="card-body">
@@ -507,7 +494,7 @@
 
   <script>
     // ──────────────────────────────────────────────────────────────
-    //  CONFIG  —  fill in before deploying to GitHub Pages
+    //  CONFIG - fill in before deploying to GitHub Pages
     // ──────────────────────────────────────────────────────────────
     const CONFIG = {
       // 1. Create an app at https://dev.twitch.tv/console/apps
