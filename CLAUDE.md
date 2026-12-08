@@ -4,18 +4,19 @@ Single-page HTML app (`index.html`) for generating a Twitch OAuth token.
 
 ## UI Design Rule - No translucent "soft pill" badges
 
-Never use the rounded-full badge with a translucent `bg-{color}-{shade}/{opacity}` background, a matching `border-{color}-{shade}/{opacity}`, and matching `text-{color}-{shade}` foreground. This applies with or without an animated dot inside it, and to any use (status text, connection state, tier/rarity labels, counts, etc.), e.g. both of these are banned:
+This project is plain CSS (no Tailwind), so apply the rule in those terms: never wrap text in a fully-rounded (`border-radius: 50%`/`9999px`-style) badge whose background is a translucent/low-opacity tint of a color, with a border in that same color at low opacity, and foreground text in that same color at full opacity. This applies with or without an animated/pulsing dot inside it, and to any use (status text, connection state, tier/rarity labels, counts, etc.), e.g. both of these are banned:
 
-```html
-<span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
-    <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
-    Running on port 47811
-</span>
-
-<span class="text-xs font-bold px-2 py-0.5 rounded-full border w-fit bg-red-500/20 text-red-400 border-red-500/40">SSS</span>
+```css
+.badge {
+  border-radius: 9999px;
+  background: rgba(34, 197, 94, 0.2);   /* translucent tint */
+  border: 1px solid rgba(34, 197, 94, 0.3); /* matching translucent border */
+  color: #4ade80;                        /* matching solid foreground */
+}
+.badge .dot { animation: pulse 2s infinite; }
 ```
 
-Use plain, solid-colored text instead (e.g. `<span class="text-xs font-bold text-red-400">SSS</span>`) - no `rounded-full` pill wrapper, no translucent `/XX`-opacity background, no color-matched border, no `animate-pulse` dot.
+Use plain, solid-colored text instead - no fully-rounded pill wrapper, no translucent/low-opacity background, no color-matched translucent border, no pulsing dot.
 
 ## Writing Rule - No em dashes
 
