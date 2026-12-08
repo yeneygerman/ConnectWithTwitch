@@ -4,19 +4,15 @@ Single-page HTML app (`index.html`) for generating a Twitch OAuth token.
 
 ## UI Design Rule - No translucent "soft pill" badges
 
-This project is plain CSS (no Tailwind), so apply the rule in those terms: never wrap text in a fully-rounded (`border-radius: 50%`/`9999px`-style) badge whose background is a translucent/low-opacity tint of a color, with a border in that same color at low opacity, and foreground text in that same color at full opacity. This applies with or without an animated/pulsing dot inside it, and to any use (status text, connection state, tier/rarity labels, counts, etc.), e.g. both of these are banned:
+This project uses Tailwind CSS, so apply the rule in those terms: never wrap text in a fully-rounded (`rounded-full`) badge whose background is a translucent/low-opacity tint of a color, with a border in that same color at low opacity, and foreground text in that same color at full opacity. This applies with or without an animated/pulsing dot inside it, and to any use (status text, connection state, tier/rarity labels, counts, etc.), e.g. this is banned:
 
-```css
-.badge {
-  border-radius: 9999px;
-  background: rgba(34, 197, 94, 0.2);   /* translucent tint */
-  border: 1px solid rgba(34, 197, 94, 0.3); /* matching translucent border */
-  color: #4ade80;                        /* matching solid foreground */
-}
-.badge .dot { animation: pulse 2s infinite; }
+```html
+<span class="rounded-full bg-green-500/20 border border-green-500/30 text-green-400">
+  <span class="animate-pulse">●</span> Live
+</span>
 ```
 
-Use plain, solid-colored text instead - no fully-rounded pill wrapper, no translucent/low-opacity background, no color-matched translucent border, no pulsing dot.
+Use plain, solid-colored text instead - no fully-rounded pill wrapper, no translucent/low-opacity background (no `/NN` opacity modifiers or `bg-*-50`/`bg-*-900` tints paired with a matching border and text color), no color-matched translucent border, no pulsing dot.
 
 ## Writing Rule - No em dashes
 
